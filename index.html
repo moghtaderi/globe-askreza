@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AskReza.Radio - Global Radio</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Cesium CSS -->
+    <link href="https://cesium.com/downloads/cesiumjs/releases/1.111/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Cesium Globe Container -->
+    <div id="globe-container"></div>
+
+    <!-- Green tuning indicator (center of screen) -->
+    <div class="tuning-ring">
+        <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="45" class="ring-bg"/>
+            <circle cx="50" cy="50" r="45" class="ring-progress"/>
+        </svg>
+    </div>
+
+    <!-- UI Overlay -->
+    <div class="ui-overlay">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-text">AskReza</span><span class="logo-dot">.Radio</span>
+            </div>
+            <div class="header-right">
+                <span class="station-count" id="stationCount">Loading stations...</span>
+            </div>
+        </header>
+
+        <!-- Station Info Panel (appears when tuned) -->
+        <div class="station-panel" id="stationPanel">
+            <div class="panel-content">
+                <div class="station-location" id="stationLocation">Select a station</div>
+                <h2 class="station-name" id="stationName">Drag to explore</h2>
+                <div class="station-meta">
+                    <span class="station-country" id="stationCountry"></span>
+                    <span class="station-codec" id="stationCodec"></span>
+                </div>
+                <div class="now-playing" id="nowPlaying"></div>
+            </div>
+            <div class="audio-controls">
+                <button class="play-btn" id="playBtn" disabled>
+                    <svg class="icon-play" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <svg class="icon-pause" viewBox="0 0 24 24">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                    <svg class="icon-loading" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" stroke-width="2" fill="none"/>
+                    </svg>
+                </button>
+                <button class="lock-btn" id="lockBtn" title="Lock station">
+                    <svg class="icon-unlocked" viewBox="0 0 24 24">
+                        <path d="M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h2c0-1.66 1.34-3 3-3s3 1.34 3 3v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm0 12H6V10h12v10z"/>
+                    </svg>
+                    <svg class="icon-locked" viewBox="0 0 24 24">
+                        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                    </svg>
+                </button>
+                <div class="volume-control">
+                    <svg viewBox="0 0 24 24" class="volume-icon">
+                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+                    </svg>
+                    <input type="range" min="0" max="100" value="80" class="volume-slider" id="volumeSlider">
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions" id="instructions">
+            <p>Drag to rotate • Scroll to zoom • Hover to tune</p>
+        </div>
+
+        <!-- Coordinates -->
+        <div class="coordinates" id="coordinates">0.00°N, 0.00°E</div>
+
+        <!-- Loading Screen -->
+        <div class="loading-screen" id="loadingScreen">
+            <div class="loader">
+                <!-- Animated Globe with Radio Waves -->
+                <div class="globe-loader">
+                    <div class="globe-sphere">
+                        <div class="globe-continents"></div>
+                        <div class="globe-grid"></div>
+                    </div>
+                    <div class="radio-waves">
+                        <div class="wave wave-1"></div>
+                        <div class="wave wave-2"></div>
+                        <div class="wave wave-3"></div>
+                    </div>
+                    <div class="signal-dot"></div>
+                </div>
+
+                <!-- Floating Frequencies (randomized by JS) -->
+                <div class="floating-frequencies">
+                    <span class="freq freq-1"></span>
+                    <span class="freq freq-2"></span>
+                </div>
+
+                <!-- Loading Text -->
+                <div class="loading-text">
+                    <span id="loadingStatus">Initializing globe...</span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="loading-bar">
+                    <div class="loading-progress" id="loadingProgress"></div>
+                </div>
+
+                <!-- Fun Radio Fact -->
+                <div class="radio-fact" id="radioFact">
+                    <span class="fact-icon">&#9737;</span>
+                    <span class="fact-text"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Element -->
+    <audio id="audioPlayer" crossorigin="anonymous"></audio>
+
+    <!-- Cesium JS -->
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.111/Build/Cesium/Cesium.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
